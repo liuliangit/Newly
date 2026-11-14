@@ -16,6 +16,8 @@ A free, open-source Finder utility, continued from [MacNewFile](https://github.c
 
 Download the ZIP from this repository's Releases, move Newly.app to Applications and launch it once. Enable its Finder extension in System Settings → General → Login Items & Extensions (possibly under File Providers on macOS 27). Right-click empty space in a local folder or on the Desktop.
 
+The package is universal (arm64 and x86_64). Intel has compile coverage only; no Intel hardware acceptance test has been performed.
+
 The build is ad-hoc signed, not Apple notarized. If blocked, review the source and allow it through Privacy & Security, or build locally. Disabling Gatekeeper or SIP is not required.
 
 ## Build
