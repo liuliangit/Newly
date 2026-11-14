@@ -7,6 +7,8 @@
 
 #import "AppDelegate.h"
 #import <ServiceManagement/ServiceManagement.h>
+#import "NewlyLanguage.h"
+#import "NewlyIcons.h"
 
 @interface AppDelegate ()
 @property (strong) NSStatusItem *statusItem;
@@ -22,7 +24,7 @@
     // Create menu bar icon
     self.statusItem = [[NSStatusBar systemStatusBar] statusItemWithLength:NSSquareStatusItemLength];
 
-    NSImage *icon = [NSImage imageNamed:@"add"];
+    NSImage *icon = NewlyBrandStatusIcon();
     if (icon) {
         icon.size = NSMakeSize(18, 18);
         icon.template = YES;
@@ -31,31 +33,55 @@
         self.statusItem.button.title = NSLocalizedString(@"NF", nil);  // Fallback to text
     }
 
-    // Create dropdown menu on click
-    NSMenu *menu = [[NSMenu alloc] init];
-    [menu addItemWithTitle:NSLocalizedString(@"MacNewFile is running", nil) action:nil keyEquivalent:@""];
-    [menu addItem:[NSMenuItem separatorItem]];
-    [menu addItemWithTitle:NSLocalizedString(@"Quit", nil) action:@selector(terminate:) keyEquivalent:@"q"];
+    [self rebuildMenu];
 
-    self.statusItem.menu = menu;
-
-    // Register application in Login Items as a background app
+    // Migrate older installations away from a permanently running menu-bar host.
+    // The Finder extension remains enabled and is managed independently by macOS.
     if (@available(macOS 13.0, *)) {
         SMAppService *service = [SMAppService mainAppService];
-        if (service.status != SMAppServiceStatusEnabled) {
+        if (service.status == SMAppServiceStatusEnabled || service.status == SMAppServiceStatusRequiresApproval) {
             NSError *error = nil;
-            [service registerAndReturnError:&error];
-            if (error) {
-                NSLog(@"Failed to add to login items: %@", error);
-            }
+            [service unregisterAndReturnError:&error];
+            if (error) NSLog(@"Failed to remove legacy login item: %@", error);
         }
     }
 }
 
 
-- (void)applicationWillTerminate:(NSNotification *)aNotification {
-    // Disable the Finder extension when app quits
-    [self setExtensionEnabled:NO];
+- (void)rebuildMenu {
+    NSMenu *menu = [[NSMenu alloc] init];
+    [menu addItemWithTitle:NewlyLocalized(@"Newly is running") action:nil keyEquivalent:@""];
+    NSMenuItem *languageItem = [[NSMenuItem alloc] initWithTitle:NewlyLocalized(@"Language") action:nil keyEquivalent:@""];
+    NSMenu *languages = [[NSMenu alloc] init];
+    for (NSString *code in @[@"zh-Hans", @"en"]) {
+        NSMenuItem *item = [[NSMenuItem alloc] initWithTitle:[code isEqualToString:@"en"] ? @"English" : @"简体中文"
+                                                                   action:@selector(changeLanguage:) keyEquivalent:@""];
+        item.target = self;
+        item.representedObject = code;
+        item.state = [NewlyLanguage() isEqualToString:code] ? NSControlStateValueOn : NSControlStateValueOff;
+        [languages addItem:item];
+    }
+    languageItem.submenu = languages;
+    [menu addItem:languageItem];
+    [menu addItem:[NSMenuItem separatorItem]];
+    [menu addItemWithTitle:NewlyLocalized(@"Quit") action:@selector(terminate:) keyEquivalent:@"q"];
+    self.statusItem.menu = menu;
+    self.statusItem.button.toolTip = @"Newly";
+}
+
+- (void)changeLanguage:(NSMenuItem *)sender {
+    NSString *path = NewlyLanguagePath();
+    NSError *error = nil;
+    [[NSFileManager defaultManager] createDirectoryAtPath:path.stringByDeletingLastPathComponent
+                            withIntermediateDirectories:YES attributes:nil error:&error];
+    if (error || ![@{@"language": sender.representedObject} writeToFile:path atomically:YES]) {
+        NSAlert *alert = [[NSAlert alloc] init];
+        alert.messageText = NewlyLocalized(@"Unable to save language");
+        [alert runModal];
+        return;
+    }
+    [self rebuildMenu];
+    // Finder reads the preference on each menu opening, with no Finder restart.
 }
 
 - (void)setExtensionEnabled:(BOOL)enabled {

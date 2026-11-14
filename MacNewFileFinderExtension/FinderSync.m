@@ -6,6 +6,10 @@
 //
 
 #import "FinderSync.h"
+#import "../MacNewFile/NewlyLanguage.h"
+#import "../MacNewFile/NewlyIcons.h"
+#undef NSLocalizedString
+#define NSLocalizedString(key, comment) NewlyLocalized(key)
 
 @implementation FinderSync
 
@@ -86,7 +90,7 @@
 }
 
 - (NSImage *)toolbarItemImage {
-    return [NSImage imageNamed:NSImageNameAddTemplate];
+    return NewlySystemIcon(@"doc.badge.plus");
 }
 
 - (NSMenu *)menuForMenuKind:(FIMenuKind)whichMenu {
@@ -94,15 +98,13 @@
 
     // Add "Copy Path" menu item
     NSMenuItem *copyPathItem = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Copy Path", nil) action:@selector(copyPathToClipboard:) keyEquivalent:@""];
-    NSImage *copyIcon = [NSImage imageNamed:@"copy"];
-    copyIcon.template = YES;
+    NSImage *copyIcon = NewlySystemIcon(@"doc.on.doc");
     copyPathItem.image = copyIcon;
     [menu addItem:copyPathItem];
 
     // Add "Open Terminal" menu item
     NSMenuItem *openTerminalItem = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Open New Terminal", nil) action:@selector(openTerminalAtPath:) keyEquivalent:@""];
-    NSImage *terminalIcon = [NSImage imageNamed:@"terminal"];
-    terminalIcon.template = YES;
+    NSImage *terminalIcon = NewlySystemIcon(@"terminal");
     openTerminalItem.image = terminalIcon;
     [menu addItem:openTerminalItem];
 
@@ -111,63 +113,37 @@
 
     // Add "New Text File" to submenu
     NSMenuItem *newTextItem = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Text File", nil) action:@selector(createNewTextFile:) keyEquivalent:@""];
-    NSImage *textIcon = [NSImage imageNamed:@"edit"];
-    textIcon.template = YES;
+    NSImage *textIcon = NewlyDocumentIcon(@"T");
     newTextItem.image = textIcon;
     [submenu addItem:newTextItem];
 
     // Add "New Markdown File" to submenu
     NSMenuItem *newMarkdownItem = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Markdown File", nil) action:@selector(createNewMarkdownFile:) keyEquivalent:@""];
-    NSImage *markdownIcon = [NSImage imageNamed:@"document"];
-    markdownIcon.template = YES;
+    NSImage *markdownIcon = NewlyDocumentIcon(@"M");
     newMarkdownItem.image = markdownIcon;
     [submenu addItem:newMarkdownItem];
 
     // Add "New Microsoft Word Document" to submenu
     NSMenuItem *newWordItem = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Microsoft Word Document", nil) action:@selector(createNewWordDocument:) keyEquivalent:@""];
-    NSImage *wordIcon = [NSImage imageNamed:@"word"];
-    wordIcon.template = YES;
+    NSImage *wordIcon = NewlyDocumentIcon(@"W");
     newWordItem.image = wordIcon;
     [submenu addItem:newWordItem];
 
     // Add "New Microsoft Excel Spreadsheet" to submenu
     NSMenuItem *newExcelItem = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Microsoft Excel Spreadsheet", nil) action:@selector(createNewExcelDocument:) keyEquivalent:@""];
-    NSImage *excelIcon = [NSImage imageNamed:@"excel"];
-    excelIcon.template = YES;
+    NSImage *excelIcon = NewlyDocumentIcon(@"X");
     newExcelItem.image = excelIcon;
     [submenu addItem:newExcelItem];
 
     // Add "New Microsoft PowerPoint Presentation" to submenu
     NSMenuItem *newPowerPointItem = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Microsoft PowerPoint Presentation", nil) action:@selector(createNewPowerPointDocument:) keyEquivalent:@""];
-    NSImage *powerPointIcon = [NSImage imageNamed:@"powerpoint"];
-    powerPointIcon.template = YES;
+    NSImage *powerPointIcon = NewlyDocumentIcon(@"P");
     newPowerPointItem.image = powerPointIcon;
     [submenu addItem:newPowerPointItem];
 
-    // Add "New Pages Document" to submenu
-    NSMenuItem *newPagesItem = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Pages Document", nil) action:@selector(createNewPagesDocument:) keyEquivalent:@""];
-    NSImage *pagesIcon = [NSImage imageNamed:@"pages"];
-    pagesIcon.template = YES;
-    newPagesItem.image = pagesIcon;
-    [submenu addItem:newPagesItem];
-
-    // Add "New Numbers Spreadsheet" to submenu
-    NSMenuItem *newNumbersItem = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Numbers Spreadsheet", nil) action:@selector(createNewNumbersDocument:) keyEquivalent:@""];
-    NSImage *numbersIcon = [NSImage imageNamed:@"numbers"];
-    numbersIcon.template = YES;
-    newNumbersItem.image = numbersIcon;
-    [submenu addItem:newNumbersItem];
-
-    // Add "New Keynote Presentation" to submenu
-    NSMenuItem *newKeynoteItem = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Keynote Presentation", nil) action:@selector(createNewKeynoteDocument:) keyEquivalent:@""];
-    NSImage *keynoteIcon = [NSImage imageNamed:@"keynote"];
-    keynoteIcon.template = YES;
-    newKeynoteItem.image = keynoteIcon;
-    [submenu addItem:newKeynoteItem];
-
     // Add "New File" submenu
     NSMenuItem *mainItem = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"New File", nil) action:nil keyEquivalent:@""];
-    NSImage *mainIcon = [NSImage imageNamed:@"add"];
+    NSImage *mainIcon = NewlySystemIcon(@"doc.badge.plus");
     mainItem.image = mainIcon;
     mainItem.submenu = submenu;
     [menu addItem:mainItem];
@@ -201,21 +177,24 @@
         return;
     }
 
-    NSString *path = targetURL.path;
-    NSString *escapedPath = [path stringByReplacingOccurrencesOfString:@"'" withString:@"'\\''"];
+    NSURL *terminalURL = [[NSWorkspace sharedWorkspace] URLForApplicationWithBundleIdentifier:@"com.apple.Terminal"];
+    if (!terminalURL) return;
+    NSWorkspaceOpenConfiguration *configuration = [NSWorkspaceOpenConfiguration configuration];
+    [[NSWorkspace sharedWorkspace] openURLs:@[targetURL]
+                      withApplicationAtURL:terminalURL
+                             configuration:configuration
+                         completionHandler:^(NSRunningApplication *app, NSError *error) {
+        if (error) NSLog(@"Failed to open Terminal: %@", error);
+    }];
+}
 
-    NSString *scriptSource = [NSString stringWithFormat:
-        @"do shell script \"open -a Terminal '%@'\"", escapedPath];
-
-    NSAppleScript *script = [[NSAppleScript alloc] initWithSource:scriptSource];
-    NSDictionary *errorDict = nil;
-    [script executeAndReturnError:&errorDict];
-
-    if (errorDict) {
-        NSLog(@"Failed to open Terminal: %@", errorDict);
-    } else {
-        NSLog(@"Opened Terminal at: %@", path);
-    }
+// Encode a shell single-quoted path inside an AppleScript double-quoted string.
+- (NSString *)appleScriptEscapedShellPath:(NSString *)path {
+    NSString *value = [path stringByReplacingOccurrencesOfString:@"'" withString:@"'\\''"];
+    value = [value stringByReplacingOccurrencesOfString:@"\\" withString:@"\\\\"];
+    value = [value stringByReplacingOccurrencesOfString:@"\"" withString:@"\\\""];
+    value = [value stringByReplacingOccurrencesOfString:@"\n" withString:@"\\n"];
+    return [value stringByReplacingOccurrencesOfString:@"\r" withString:@"\\r"];
 }
 
 // Function to create new Word document
@@ -223,7 +202,7 @@
     NSURL *targetURL = [[FIFinderSyncController defaultController] targetedURL];
 
     if (!targetURL) {
-        NSLog(@"No target URL");\
+        NSLog(@"No target URL");
         return;
     }
 
@@ -244,7 +223,7 @@
     // Create blank .docx using shell script
     // .docx is a zip file containing XML files
     // Includes styles.xml for Calibri 11pt default font
-    NSString *escapedPath = [filePath stringByReplacingOccurrencesOfString:@"'" withString:@"'\\''"];
+    NSString *escapedPath = [self appleScriptEscapedShellPath:filePath];
 
     NSString *scriptSource = [NSString stringWithFormat:
         @"do shell script \""
@@ -298,7 +277,7 @@
     // Create blank .xlsx using shell script
     // .xlsx is a zip file containing XML files
     // Includes styles.xml for Calibri 11pt default font
-    NSString *escapedPath = [filePath stringByReplacingOccurrencesOfString:@"'" withString:@"'\\''"];
+    NSString *escapedPath = [self appleScriptEscapedShellPath:filePath];
 
     NSString *scriptSource = [NSString stringWithFormat:
         @"do shell script \""
@@ -352,7 +331,7 @@
 
     // Create blank .pptx using shell script
     // .pptx is a zip file containing XML files
-    NSString *escapedPath = [filePath stringByReplacingOccurrencesOfString:@"'" withString:@"'\\''"];
+    NSString *escapedPath = [self appleScriptEscapedShellPath:filePath];
 
     NSString *scriptSource = [NSString stringWithFormat:
         @"do shell script \""
@@ -373,162 +352,6 @@
 
     if (errorDict) {
         NSLog(@"Failed to create PowerPoint document: %@", errorDict);
-    } else {
-        NSLog(@"Created: %@", filePath);
-        NSURL *fileURL = [NSURL fileURLWithPath:filePath];
-        [[NSWorkspace sharedWorkspace] activateFileViewerSelectingURLs:@[fileURL]];
-    }
-}
-
-// Function to create new Pages document
-- (void)createNewPagesDocument:(id)sender {
-    NSURL *targetURL = [[FIFinderSyncController defaultController] targetedURL];
-
-    if (!targetURL) {
-        NSLog(@"No target URL");
-        return;
-    }
-
-    // Build unique filename
-    NSString *baseName = NSLocalizedString(@"Untitled", nil);
-    NSString *extension = @"pages";
-    NSString *filePath = [targetURL.path stringByAppendingPathComponent:
-                          [NSString stringWithFormat:@"%@.%@", baseName, extension]];
-
-    NSFileManager *fm = [NSFileManager defaultManager];
-    int counter = 1;
-    while ([fm fileExistsAtPath:filePath]) {
-        NSString *fileName = [NSString stringWithFormat:@"%@ (%d).%@", baseName, counter, extension];
-        filePath = [targetURL.path stringByAppendingPathComponent:fileName];
-        counter++;
-    }
-
-    // Get the blank template from the bundle
-    NSBundle *bundle = [NSBundle bundleForClass:[self class]];
-    NSString *templatePath = [bundle pathForResource:@"Blank" ofType:@"pages"];
-
-    if (!templatePath) {
-        NSLog(@"Failed to find Blank.pages template in bundle");
-        return;
-    }
-
-    // Copy template to destination using AppleScript (to bypass sandbox)
-    NSString *escapedTemplate = [templatePath stringByReplacingOccurrencesOfString:@"'" withString:@"'\\''"];
-    NSString *escapedDest = [filePath stringByReplacingOccurrencesOfString:@"'" withString:@"'\\''"];
-
-    NSString *scriptSource = [NSString stringWithFormat:
-        @"do shell script \"cp -R '%@' '%@'\"", escapedTemplate, escapedDest];
-
-    NSAppleScript *script = [[NSAppleScript alloc] initWithSource:scriptSource];
-    NSDictionary *errorDict = nil;
-    [script executeAndReturnError:&errorDict];
-
-    if (errorDict) {
-        NSLog(@"Failed to create Pages document: %@", errorDict);
-    } else {
-        NSLog(@"Created: %@", filePath);
-        NSURL *fileURL = [NSURL fileURLWithPath:filePath];
-        [[NSWorkspace sharedWorkspace] activateFileViewerSelectingURLs:@[fileURL]];
-    }
-}
-
-// Function to create new Numbers document
-- (void)createNewNumbersDocument:(id)sender {
-    NSURL *targetURL = [[FIFinderSyncController defaultController] targetedURL];
-
-    if (!targetURL) {
-        NSLog(@"No target URL");
-        return;
-    }
-
-    // Build unique filename
-    NSString *baseName = NSLocalizedString(@"Untitled", nil);
-    NSString *extension = @"numbers";
-    NSString *filePath = [targetURL.path stringByAppendingPathComponent:
-                          [NSString stringWithFormat:@"%@.%@", baseName, extension]];
-
-    NSFileManager *fm = [NSFileManager defaultManager];
-    int counter = 1;
-    while ([fm fileExistsAtPath:filePath]) {
-        NSString *fileName = [NSString stringWithFormat:@"%@ (%d).%@", baseName, counter, extension];
-        filePath = [targetURL.path stringByAppendingPathComponent:fileName];
-        counter++;
-    }
-
-    // Get the blank template from the bundle
-    NSBundle *bundle = [NSBundle bundleForClass:[self class]];
-    NSString *templatePath = [bundle pathForResource:@"Blank" ofType:@"numbers"];
-
-    if (!templatePath) {
-        NSLog(@"Failed to find Blank.numbers template in bundle");
-        return;
-    }
-
-    // Copy template to destination using AppleScript (to bypass sandbox)
-    NSString *escapedTemplate = [templatePath stringByReplacingOccurrencesOfString:@"'" withString:@"'\\''"];
-    NSString *escapedDest = [filePath stringByReplacingOccurrencesOfString:@"'" withString:@"'\\''"];
-
-    NSString *scriptSource = [NSString stringWithFormat:
-        @"do shell script \"cp -R '%@' '%@'\"", escapedTemplate, escapedDest];
-
-    NSAppleScript *script = [[NSAppleScript alloc] initWithSource:scriptSource];
-    NSDictionary *errorDict = nil;
-    [script executeAndReturnError:&errorDict];
-
-    if (errorDict) {
-        NSLog(@"Failed to create Numbers document: %@", errorDict);
-    } else {
-        NSLog(@"Created: %@", filePath);
-        NSURL *fileURL = [NSURL fileURLWithPath:filePath];
-        [[NSWorkspace sharedWorkspace] activateFileViewerSelectingURLs:@[fileURL]];
-    }
-}
-
-// Function to create new Keynote document
-- (void)createNewKeynoteDocument:(id)sender {
-    NSURL *targetURL = [[FIFinderSyncController defaultController] targetedURL];
-
-    if (!targetURL) {
-        NSLog(@"No target URL");
-        return;
-    }
-
-    // Build unique filename
-    NSString *baseName = NSLocalizedString(@"Untitled", nil);
-    NSString *extension = @"key";
-    NSString *filePath = [targetURL.path stringByAppendingPathComponent:
-                          [NSString stringWithFormat:@"%@.%@", baseName, extension]];
-
-    NSFileManager *fm = [NSFileManager defaultManager];
-    int counter = 1;
-    while ([fm fileExistsAtPath:filePath]) {
-        NSString *fileName = [NSString stringWithFormat:@"%@ (%d).%@", baseName, counter, extension];
-        filePath = [targetURL.path stringByAppendingPathComponent:fileName];
-        counter++;
-    }
-
-    // Get the blank template from the bundle
-    NSBundle *bundle = [NSBundle bundleForClass:[self class]];
-    NSString *templatePath = [bundle pathForResource:@"Blank" ofType:@"key"];
-
-    if (!templatePath) {
-        NSLog(@"Failed to find Blank.key template in bundle");
-        return;
-    }
-
-    // Copy template to destination using AppleScript (to bypass sandbox)
-    NSString *escapedTemplate = [templatePath stringByReplacingOccurrencesOfString:@"'" withString:@"'\\''"];
-    NSString *escapedDest = [filePath stringByReplacingOccurrencesOfString:@"'" withString:@"'\\''"];
-
-    NSString *scriptSource = [NSString stringWithFormat:
-        @"do shell script \"cp -R '%@' '%@'\"", escapedTemplate, escapedDest];
-
-    NSAppleScript *script = [[NSAppleScript alloc] initWithSource:scriptSource];
-    NSDictionary *errorDict = nil;
-    [script executeAndReturnError:&errorDict];
-
-    if (errorDict) {
-        NSLog(@"Failed to create Keynote document: %@", errorDict);
     } else {
         NSLog(@"Created: %@", filePath);
         NSURL *fileURL = [NSURL fileURLWithPath:filePath];
@@ -570,7 +393,7 @@
     }
 
     // Use AppleScript to create a new file and bypass sandboxing permissions
-    NSString *escapedPath = [filePath stringByReplacingOccurrencesOfString:@"'" withString:@"'\\''"];
+    NSString *escapedPath = [self appleScriptEscapedShellPath:filePath];
     NSString *scriptSource = [NSString stringWithFormat:@"do shell script \"touch '%@'\"", escapedPath];
 
     // Run AppleScript

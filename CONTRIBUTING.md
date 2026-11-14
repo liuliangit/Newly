@@ -1,57 +1,7 @@
-# Contributing to MacNewFile
+# Contributing to Newly
 
-Thanks for your interest in contributing to MacNewFile!
+问题和改进请提交到本仓库 Issues / Pull requests。请描述 macOS 版本、Newly 版本、复现步骤和预期结果；截图请先隐藏个人信息。
 
-## Getting Started
+构建方式见 README。保持简体中文和英文功能一致，保留上游署名与 GPL-3.0 许可证。验证特殊字符路径、重名保护、深浅色图标、主程序退出后扩展仍启用。Office 兼容性结论请标明实际测试过的应用及版本。
 
-1. **Fork the repository** on GitHub
-2. **Clone your fork** locally:
-   ```bash
-   git clone https://github.com/GarfieldFluffJr/MacNewFile.git
-   ```
-3. **Open the project** in Xcode
-
-## Development Requirements
-
-- macOS 13.0+
-- Xcode 14.0+
-- Swift 5.0+
-
-## Making Changes
-
-1. Create a new branch for your feature or bug fix:
-   ```bash
-   git checkout -b feature/your-feature-name
-   ```
-
-2. Make your changes and test them locally
-
-3. Commit your changes with a clear message:
-   ```bash
-   git commit -m "Add: description of your changes"
-   ```
-
-4. Push to your fork:
-   ```bash
-   git push origin feature/your-feature-name
-   ```
-
-5. Open a **Pull Request** on the main repository
-
-## Pull Request Guidelines
-
-- Keep PRs focused on a single feature or fix
-- Test your changes on your own Mac before submitting
-- Describe what your PR does and why
-
-## Reporting Issues
-
-Found a bug or have a feature request? [Open an issue](https://github.com/GarfieldFluffJr/MacNewFile/issues) with:
-
-- A clear description of the problem or feature
-- Steps to reproduce (for bugs)
-- Your macOS version
-
-## Questions?
-
-Feel free to reach out at **louieyin6@gmail.com**
+Please submit issues and pull requests to this repository. Include macOS/Newly versions and reproducible steps. Keep English and Simplified Chinese behavior aligned, retain upstream credits and GPL-3.0, and describe the checks you ran.

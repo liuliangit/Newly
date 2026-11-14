@@ -16,7 +16,7 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "DE67E26B2F26C1FD00BFE7DF"
-               BuildableName = "MacNewFile.app"
+               BuildableName = "Newly.app"
                BlueprintName = "MacNewFile"
                ReferencedContainer = "container:MacNewFile.xcodeproj">
             </BuildableReference>
@@ -45,7 +45,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "DE67E26B2F26C1FD00BFE7DF"
-            BuildableName = "MacNewFile.app"
+            BuildableName = "Newly.app"
             BlueprintName = "MacNewFile"
             ReferencedContainer = "container:MacNewFile.xcodeproj">
          </BuildableReference>
@@ -62,7 +62,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "DE67E26B2F26C1FD00BFE7DF"
-            BuildableName = "MacNewFile.app"
+            BuildableName = "Newly.app"
             BlueprintName = "MacNewFile"
             ReferencedContainer = "container:MacNewFile.xcodeproj">
          </BuildableReference>

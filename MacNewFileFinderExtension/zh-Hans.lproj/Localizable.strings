@@ -1,0 +1,11 @@
+"MacNewFileFinderExtension: Click the toolbar item for a menu." = "新建文件：点击工具栏按钮显示菜单。";
+"Copy Path" = "复制当前文件夹路径";
+"Open New Terminal" = "在此处打开终端";
+"New File" = "新建文件";
+"Text File" = "文本文档（TXT）";
+"Markdown File" = "Markdown 文档";
+"Microsoft Word Document" = "Word 文档";
+"Microsoft Excel Spreadsheet" = "Excel 工作簿";
+"Microsoft PowerPoint Presentation" = "PowerPoint 演示文稿";
+"Untitled" = "未命名";
+"Failed to open Terminal" = "无法打开终端";
