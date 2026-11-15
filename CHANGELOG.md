@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.2.5 — 2026-11-15
+
+- Fix PPTX files rejected by WPS: copy a bundled complete one-slide blank template instead of generating partial XML.
+- Fail rather than overwrite if a destination is claimed concurrently.
+- Add package-relationship regression validation to builds.
+- Verified real generated output opens in WPS Office.
+
 ## 3.2.4 — 2026-11-15
 
 First public Newly snapshot, based on MacNewFile (baseline 9ae35d2).

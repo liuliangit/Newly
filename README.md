@@ -39,7 +39,7 @@ cd Newly
 
 - macOS 27.2.1 上构建和签名完整性检查通过。
 - 隔离测试验证中英文菜单、五种文件类型图标、含中文及特殊字符的目录创建和重名编号。
-- DOCX/XLSX/PPTX 的 ZIP/XML 结构检查通过；尚未完成各 Office 版本的完整打开兼容性验收。
+- DOCX/XLSX 的 ZIP/XML 结构检查通过；PPTX 改为完整空白模板并已在本机 WPS 实际打开验证。其他 Office 版本仍待完整兼容性验收。
 - iCloud Drive 中的 FinderSync 右键菜单受系统限制，包括同步到 iCloud 的桌面或文稿。
 - Finder 扩展仍是系统管理的独立进程；退出主程序并不意味着所有组件零后台进程。
 - 扩展沿用上游的 AppleScript 文件创建方式和较宽文件访问权限，后续计划继续收敛。

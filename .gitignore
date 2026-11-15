@@ -14,3 +14,7 @@ LOCAL-DEVELOPMENT.md
 *.mobileprovision
 .env
 .env.*
+
+__pycache__/
+*.pyc
+*.inspect.ndjson

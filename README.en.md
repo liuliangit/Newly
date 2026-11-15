@@ -30,11 +30,11 @@ cd Newly
 ./scripts/build.sh
 ```
 
-Output: `build/Build/Products/Release/Newly.app` and `build/release/Newly-3.2.4-macOS.zip`. Internal project and bundle identifiers retain their upstream names. Do not enable the original MacNewFile extension alongside this installation.
+Output: `build/Build/Products/Release/Newly.app` and `build/release/Newly-3.2.5-macOS.zip`. Internal project and bundle identifiers retain their upstream names. Do not enable the original MacNewFile extension alongside this installation.
 
 ## Limits
 
-FinderSync context menus may not appear in iCloud Drive, including cloud-synced Desktop/Documents. The extension is still a separate system-managed process after the host exits. Office ZIP/XML structures and isolated creation tests passed; full compatibility testing in Office desktop applications remains open. The extension retains upstream AppleScript creation and broad file-access permissions.
+FinderSync context menus may not appear in iCloud Drive, including cloud-synced Desktop/Documents. The extension is still a separate system-managed process after the host exits. DOCX/XLSX ZIP/XML and isolated creation checks passed. PPTX now uses a complete blank template, and actual generated output was opened successfully in WPS. Other Office versions still need compatibility testing. The extension retains upstream AppleScript creation and broad file-access permissions.
 
 To uninstall, disable the extension in System Settings, quit Newly and remove the app. Optionally remove `~/Library/Application Support/Newly`.
 
