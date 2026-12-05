@@ -30,7 +30,15 @@ cd Newly
 ./scripts/build.sh
 ```
 
-Output: `build/Build/Products/Release/Newly.app` and `build/release/Newly-3.2.5-macOS.zip`. Internal project and bundle identifiers retain their upstream names. Do not enable the original MacNewFile extension alongside this installation.
+Output: `build/Build/Products/Release/Newly.app` and `build/release/Newly-3.2.6-macOS.zip`. Internal project and bundle identifiers retain their upstream names. Do not enable the original MacNewFile extension alongside this installation.
+
+## Mounted volumes and sidebar icons (3.2.6)
+
+Registering a mounted volume as a Finder Sync root can replace its sidebar icon with the containing app icon (FB16171915). Newly now monitors only the local filesystem and removes mount polling.
+
+Local folders keep their context menu. External, disk-image and network volumes use the global Finder toolbar button instead of context-menu injection. Add **New File** through Finder → View → Customize Toolbar. The toolbar retains all five file types, Copy Path and Open Terminal. The extension remains `com.apple.FinderSync` even when System Settings lists it under File Providers.
+
+Validated on an NFS mount: default disk icon in a fresh window with the extension enabled, one-click sidebar navigation, and actual TXT creation using the toolbar. Physical USB hardware has not been tested.
 
 ## Limits
 
