@@ -16,52 +16,17 @@
 - (instancetype)init {
     self = [super init];
 
-    // Monitor root filesystem and all mounted volumes (including USB drives)
-    // Finder Sync extensions don't cross volume mount points, so we need to
-    // explicitly add each mounted volume to directoryURLs
-    // Note: iCloud Drive is not supported due to macOS Sonoma+ limitations
+    // Only monitor the local filesystem. Registering a mount root makes Finder
+    // substitute the containing app's icon in its sidebar (FB16171915).
+    // Mounted filesystems remain accessible through the global toolbar button.
     [self updateDirectoryURLs];
-
-    // Poll for volume changes every 3 seconds
-    // Neither NSWorkspace notifications nor GCD vnode watchers reliably
-    // detect volume mounts in Finder Sync extensions
-    _volumeTimerSource = dispatch_source_create(
-        DISPATCH_SOURCE_TYPE_TIMER, 0, 0, dispatch_get_main_queue());
-
-    if (_volumeTimerSource) {
-        dispatch_source_set_timer(_volumeTimerSource,
-            dispatch_time(DISPATCH_TIME_NOW, 3 * NSEC_PER_SEC),
-            3 * NSEC_PER_SEC, 1 * NSEC_PER_SEC);
-
-        __weak typeof(self) weakSelf = self;
-        dispatch_source_set_event_handler(_volumeTimerSource, ^{
-            [weakSelf updateDirectoryURLs];
-        });
-        dispatch_resume(_volumeTimerSource);
-    }
-
     return self;
 }
 
-- (void)dealloc {
-    if (_volumeTimerSource) {
-        dispatch_source_cancel(_volumeTimerSource);
-        _volumeTimerSource = nil;
-    }
-}
-
 - (void)updateDirectoryURLs {
-    NSMutableSet *urls = [NSMutableSet setWithObject:[NSURL fileURLWithPath:@"/"]];
-
-    // Add all mounted volumes (covers USB drives, external drives, etc.)
-    NSArray *volumeURLs = [[NSFileManager defaultManager]
-        mountedVolumeURLsIncludingResourceValuesForKeys:nil
-                                                options:NSVolumeEnumerationSkipHiddenVolumes];
-    for (NSURL *volumeURL in volumeURLs) {
-        [urls addObject:volumeURL];
-    }
-
-    [FIFinderSyncController defaultController].directoryURLs = urls;
+    NSSet<NSURL *> *urls = [NSSet setWithObject:[NSURL fileURLWithPath:@"/" isDirectory:YES]];
+    FIFinderSyncController *controller = [FIFinderSyncController defaultController];
+    if (![controller.directoryURLs isEqualToSet:urls]) controller.directoryURLs = urls;
 }
 
 #pragma mark - Primary Finder Sync protocol methods

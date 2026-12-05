@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.2.6 — 2026-12-05
+
+- Fix mounted-volume sidebar icons being replaced by Newly artwork.
+- Stop claiming mounted volume roots and remove the mount polling timer.
+- Local context menus stay available; mounted volumes use the global Finder toolbar button. This is a deliberate scope change to avoid the macOS Finder Sync icon bug.
+- Add regression checks for actual monitoring registration and unchanged-root updates.
+
+
 ## 3.2.5 — 2026-11-15
 
 - Fix PPTX files rejected by WPS: copy a bundled complete one-slide blank template instead of generating partial XML.
